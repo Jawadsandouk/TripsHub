@@ -11,7 +11,7 @@
 
 ```bash
 # 1. Clone/navigate to the project directory
-cd TripsHubDockerVersion
+cd TripsHub
 
 # 2. Build and start all containers
 docker-compose up -d --build

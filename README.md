@@ -1,59 +1,147 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+<img src="docs/images/mascot.png" alt="TripsHub mascot" width="180">
 
-## About Laravel
+# TripsHub
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+### A multi-role trip booking platform for travel offices and travellers
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Travel offices publish multi-stop trips. Travellers browse them, book seats and pay, then get their ticket by email. The platform owner runs everything from one dashboard: offices, users, commission and payouts.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+[![Laravel](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?logo=php&logoColor=white)](https://www.php.net)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 
-## Learning Laravel
+</div>
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Overview
 
-## Laravel Sponsors
+TripsHub is a full-stack Laravel application with three kinds of user. Each one has its own dashboard and permissions:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+| Role | What they can do |
+|------|------------------|
+| **Owner** (platform admin) | Approve or reject office registrations and deletions. Manage users, offices, trips and bookings. Pause or cancel trips. Set global and per-office discounts. Review financials and process office withdrawals. Export data to Excel. Impersonate any user for support. |
+| **Office** (travel agency) | Create multi-stop trips with images and map coordinates. Manage seats and bookings. Track revenue after commission. Request withdrawals of earnings. Export booking lists. |
+| **User** (traveller) | Browse trips and offices. Book seats and pay. Get an e-ticket by email. Cancel bookings. Rate trips. Earn loyalty points. |
 
-### Premium Partners
+The interface is fully bilingual (**English / Arabic**), and the language can be switched at runtime.
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+## Features
 
-## Contributing
+**Trips**
+- Multi-stop trips: every stop has its own images, coordinates and translated content
+- Trip lifecycle: active, paused, cancelled, reopened
+- Image uploads for trips and for each stop
+- Public pages listing trips and offices
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**Booking & payments**
+- Seat booking checked against availability
+- Checkout flow with a payment record and a masked card number (only the last 4 digits are stored)
+- Booking and payment are written inside **database transactions**, so a failed payment never leaves a half-made booking
+- E-ticket email sent through an event and listener (`SendBookingTicket`), and it can be resent on demand
+- Global and per-office discounts applied when the price is calculated
 
-## Code of Conduct
+**Loyalty & ratings**
+- Each booked seat earns points. A full points-transaction history is kept, and points are reversed when a booking is cancelled
+- Users can rate the trips they took
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**Finance**
+- A 10% platform commission is calculated on gross revenue
+- Separate financial dashboards for owners and for offices
+- Withdrawal workflow for offices: request, processing, then completed or rejected
 
-## Security Vulnerabilities
+**Administration**
+- Office onboarding and offboarding through approval requests
+- Pause or reactivate accounts. A paused user is blocked by middleware
+- Excel exports (trips, bookings, offices, users, requests) built with OpenSpout
+- Owners can impersonate a user, with a safe way back to their own account
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Tech stack
 
-## License
+| Layer | Technology |
+|-------|------------|
+| Backend | Laravel 12, PHP 8.2+ |
+| Auth | Laravel Breeze, with role-based middleware |
+| Frontend | Blade, Tailwind CSS, Alpine.js, Vite |
+| Database | MySQL 8 (SQLite also works for local dev) |
+| Exports | OpenSpout (XLSX) |
+| Mail | Laravel Mail with events and listeners |
+| i18n | Laravel localization (`lang/en.json`, `lang/ar.json`) |
+| DevOps | Docker Compose (PHP-FPM, Nginx, MySQL, phpMyAdmin) |
+| Testing | PHPUnit feature tests |
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Data model
+
+```
+User ──┬── Trip (office) ──┬── TripStop ── TripStopImage
+       │                   ├── TripImage
+       │                   ├── Booking ── Payment
+       │                   └── Rating
+       ├── Booking
+       ├── PointTransaction
+       ├── WithdrawalRequest
+       ├── OfficeRegistrationRequest
+       └── OfficeDeletionRequest
+```
+
+## Getting started
+
+### Option 1: Docker (recommended)
+
+```bash
+git clone https://github.com/Jawadsandouk/TripsHub.git
+cd TripsHub
+cp .env.example .env        # set DB_HOST=mysql, DB_PASSWORD=root
+docker-compose up -d --build
+```
+
+| Service | URL |
+|---------|-----|
+| App | http://localhost:8000 |
+| phpMyAdmin | http://localhost:8080 |
+
+On the first run, the MySQL container imports the demo database. For more commands and troubleshooting, see [DOCKER_SETUP.md](DOCKER_SETUP.md).
+
+### Option 2: Local
+
+Requirements: PHP 8.2+, Composer, Node.js 18+, and MySQL or SQLite.
+
+```bash
+git clone https://github.com/Jawadsandouk/TripsHub.git
+cd TripsHub
+composer install
+npm install && npm run build
+cp .env.example .env
+php artisan key:generate
+php artisan migrate
+php artisan storage:link
+php artisan serve
+```
+
+## Running tests
+
+```bash
+php artisan test
+```
+
+## Project structure
+
+```
+app/
+├── Http/Controllers/   # Trip, Booking, Payment, Financial, Withdrawal, Export, Admin…
+├── Http/Middleware/    # role checks, paused-user guard, locale
+├── Models/             # Trip, TripStop, Booking, Payment, Rating, PointTransaction…
+├── Events/ Listeners/  # booking ticket email
+lang/                   # en / ar translations
+resources/views/        # Blade views per role: owner/, office/, user/, trips/, bookings/
+database/migrations/    # full schema history
+docker/                 # Nginx config + container entrypoint
+```
+
+## Authors
+
+Built by **Jawad Sandouk**.
